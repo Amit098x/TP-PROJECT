@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIRWATER — Air &amp; Water Quality Awareness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="mark"></span>AIRWATER <span class="sub">// MONITORING STATION</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="links">
+      <a href="index.html" class="active">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="compare.html">Compare</a>
+      <a href="learn.html">Learn &amp; Act</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="hero first">
+    <div class="eyebrow"><span class="dot"></span>SAMPLE FEED — SEE ABOUT PAGE FOR REAL DATA</div>
+    <h1>Air &amp; water quality, read like an instrument.</h1>
+    <p class="lede">A monitoring site that turns raw pollutant and water-chemistry readings into signals people can actually act on — by city, by hour, by season.</p>
+    <div class="controls-row">
+      <a href="dashboard.html" class="pill active" style="text-decoration:none; display:inline-block;">Open the dashboard →</a>
+      <span class="updated mono" id="updatedStamp">SYNCED —</span>
+    </div>
+  </section>
+
+  <section class="tight" style="padding-top:10px;">
+    <div class="stat-strip">
+      <div class="stat-cell"><div class="num" id="statCities">6</div><div class="lab">Cities monitored</div></div>
+      <div class="stat-cell"><div class="num" id="statWorst">—</div><div class="lab">Highest avg. AQI</div></div>
+      <div class="stat-cell"><div class="num" id="statBest">—</div><div class="lab">Best avg. WQI</div></div>
+      <div class="stat-cell"><div class="num">30</div><div class="lab">Days of history</div></div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Right now</div>
+        <h2>Delhi, live readout</h2>
+        <div class="desc">A snapshot of the default city. Switch cities and dig into trends on the dashboard.</div>
+      </div>
+    </div>
+    <div class="instrument-panel">
+      <div class="gauge-card">
+        <div class="label">Air Quality Index</div>
+        <div class="gauge" id="aqiGauge"><div class="hole"><div class="num" id="aqiNum">—</div><div class="status" id="aqiStatus">—</div></div></div>
+      </div>
+      <div class="gauge-card">
+        <div class="label">Water Quality Index</div>
+        <div class="gauge" id="wqiGauge"><div class="hole"><div class="num" id="wqiNum">—</div><div class="status" id="wqiStatus">—</div></div></div>
+      </div>
+      <div class="ticker-card">
+        <div class="label">Why it matters</div>
+        <p style="color:var(--fog); font-size:13.5px; margin:0 0 12px;">Air and water pollution are often treated as separate problems, but they share sources — industrial runoff, vehicle exhaust, and untreated waste all move between air, soil, and waterways.</p>
+        <p style="color:var(--fog); font-size:13.5px; margin:0;">This site visualizes both side by side so patterns — and the case for action — are easier to see.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Explore</div>
+        <h2>Three ways into the data</h2>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <a class="feature-card" href="dashboard.html">
+        <div class="tag">Deep dive</div>
+        <h3>Dashboard</h3>
+        <p>Live-style gauges, a 30-day trend line, and an hour-by-hour pollution heatmap for any single city.</p>
+        <div class="go">Open dashboard →</div>
+      </a>
+      <a class="feature-card" href="compare.html">
+        <div class="tag">Cross-city</div>
+        <h3>Compare</h3>
+        <p>Rank cities by average AQI and WQI, and see whether air and water pollution move together.</p>
+        <div class="go">Open compare →</div>
+      </a>
+      <a class="feature-card" href="learn.html">
+        <div class="tag">Reference</div>
+        <h3>Learn &amp; act</h3>
+        <p>Plain-language explainers for every pollutant and chemistry parameter, plus individual and policy actions.</p>
+        <div class="go">Open learn →</div>
+      </a>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="disclaimer">
+      <strong style="color:var(--paper);">Sample data notice.</strong> Figures on this site are generated for demonstration. See the <a class="src" href="about.html">About &amp; Methodology</a> page for real data sources and how to connect them.
+    </div>
+    <div>AIRWATER · built for coursework</div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+  stampUpdated('updatedStamp');
+  const city = "Delhi";
+  const latest = CITY_DATA[city][CITY_DATA[city].length-1];
+  paintGauge('aqiGauge', latest.aqi, 500, aqiColor(latest.aqi), 'aqiNum', 'aqiStatus', aqiLabel(latest.aqi));
+  paintGauge('wqiGauge', latest.wqi, 100, wqiColor(latest.wqi), 'wqiNum', 'wqiStatus', wqiLabel(latest.wqi));
+
+  const avgAqiByCity = CITIES.map(c=> ({c, v:Math.round(CITY_DATA[c].reduce((a,d)=>a+d.aqi,0)/30)}));
+  const avgWqiByCity = CITIES.map(c=> ({c, v:Math.round(CITY_DATA[c].reduce((a,d)=>a+d.wqi,0)/30)}));
+  const worst = avgAqiByCity.sort((a,b)=>b.v-a.v)[0];
+  const best = avgWqiByCity.sort((a,b)=>b.v-a.v)[0];
+  document.getElementById('statWorst').textContent = worst.v + ' (' + worst.c + ')';
+  document.getElementById('statBest').textContent = best.v + ' (' + best.c + ')';
+</script>
+</body>
+</html>

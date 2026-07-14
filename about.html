@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About &amp; Methodology — AIRWATER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="mark"></span>AIRWATER <span class="sub">// MONITORING STATION</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="compare.html">Compare</a>
+      <a href="learn.html">Learn &amp; Act</a>
+      <a href="about.html" class="active">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow"><span class="dot"></span>METHODOLOGY</div>
+    <h1>About this project</h1>
+    <p class="lede">What this site is, where its numbers come from right now, and how to replace them with real monitoring data.</p>
+  </div>
+
+  <section class="first" style="padding-top:0;">
+    <div class="about-block">
+      <h2>Project goal</h2>
+      <p>AIRWATER visualizes air quality (AQI) and water quality (WQI) side by side, across cities and over time, to make pollution patterns legible to a general audience — not just to someone reading a raw sensor feed. The premise: air and water pollution share sources and often move together, so treating them as one dashboard rather than two separate reports surfaces connections a single-metric view would miss.</p>
+    </div>
+
+    <div class="about-block">
+      <h2>Current data status</h2>
+      <p>Every chart on this site currently runs on <strong>generated sample data</strong> (see <code>assets/data.js</code>), seeded per city so results are consistent between visits rather than fully random. This was a deliberate choice for a coursework prototype: it keeps the site fully functional offline, with no API keys or backend required to demo it.</p>
+    </div>
+
+    <div class="about-block">
+      <h2>Connecting real data</h2>
+      <p>To replace the sample feed with live readings:</p>
+      <ul>
+        <li>Register for a free API key at OpenAQ's Explorer platform, or use a national source like AirNow or a local pollution control board.</li>
+        <li>Because OpenAQ's API requires an API key and does not support direct browser requests (CORS), you'll need a small backend or serverless function that holds the key and proxies requests to the browser — a public key can't safely live in client-side JavaScript.</li>
+        <li>Have that backend return data in the same shape <code>genCityDaily()</code> and <code>genHeat()</code> produce now — an array of <code>{'{'}dayIndex, aqi, wqi{'}'}</code> objects — and every chart on the site keeps working with no further changes.</li>
+        <li>For water quality specifically, few regions publish a live public API; the Water Quality Data Portal is the most complete US source but is oriented around historical sampling records rather than real-time streams, so a hybrid of live air data and periodic water data is realistic for a student project.</li>
+      </ul>
+    </div>
+
+    <div class="about-block">
+      <h2>How the indices are read</h2>
+      <p>AQI follows the standard 0–500 US EPA-style scale (Good → Hazardous). WQI here is scored 0–100 from four parameters — pH, dissolved oxygen, total dissolved solids, and turbidity — using the common banding of Excellent / Good / Fair / Poor / Very Poor. Category color thresholds are kept consistent across every chart so a color always means the same severity everywhere on the site.</p>
+    </div>
+
+    <div class="about-block">
+      <h2>Known limitations</h2>
+      <ul>
+        <li>Sample data does not reflect real conditions in any listed city — it should not be cited as fact.</li>
+        <li>The AQI/WQI correlation shown on the Compare page is a simplified illustrative model, not a validated environmental finding.</li>
+        <li>WQI calculation methods vary by country and agency; this site uses one common simplified formula, not a universal standard.</li>
+      </ul>
+    </div>
+
+    <div class="about-block">
+      <h2>Reference sources</h2>
+      <div class="source-list">
+        <div class="source-card"><a href="https://openaq.org" target="_blank" rel="noopener">OpenAQ</a><p>Open, aggregated air quality data from government and research monitors worldwide. Requires a free API key.</p></div>
+        <div class="source-card"><a href="https://www.airnow.gov" target="_blank" rel="noopener">AirNow</a><p>US EPA real-time air quality index data and forecasts by location.</p></div>
+        <div class="source-card"><a href="https://www.waterqualitydata.us" target="_blank" rel="noopener">Water Quality Data Portal</a><p>USGS/EPA joint database of water chemistry sampling records across the US.</p></div>
+        <div class="source-card"><a href="https://www.who.int/data/gho/data/themes/air-pollution" target="_blank" rel="noopener">WHO Air Pollution Data</a><p>Global health-guideline thresholds for particulate matter and other pollutants.</p></div>
+      </div>
+    </div>
+
+    <div class="about-block">
+      <h2>Tech stack</h2>
+      <p>Static HTML/CSS/JavaScript, no build step. Charts rendered with <code>Chart.js</code>. Fonts: Space Grotesk, Inter, and IBM Plex Mono via Google Fonts. Designed to run by opening <code>index.html</code> directly, or by hosting the folder as-is on any static host (GitHub Pages, Netlify, Vercel).</p>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="disclaimer">Built as a coursework prototype for "Air &amp; Water Quality Awareness Using Data Visualization."</div>
+    <div>AIRWATER · v1.0</div>
+  </div>
+</footer>
+
+</body>
+</html>

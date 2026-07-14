@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn &amp; Act — AIRWATER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="mark"></span>AIRWATER <span class="sub">// MONITORING STATION</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="compare.html">Compare</a>
+      <a href="learn.html" class="active">Learn &amp; Act</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow"><span class="dot"></span>REFERENCE</div>
+    <h1>What the numbers mean</h1>
+    <p class="lede">The pollutants and chemistry parameters behind every index on this site — and what you can actually do about them.</p>
+  </div>
+
+  <section class="first" style="padding-top:0;">
+    <div class="learn-grid" id="learnGrid"></div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Response</div>
+        <h2>What actually helps</h2>
+      </div>
+    </div>
+    <div class="act-grid">
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Individual</h3>
+        <ul class="act-list">
+          <li>Check the AQI before outdoor exercise, not after symptoms start</li>
+          <li>Run indoor air purification on high-pollution days, especially for children and older adults</li>
+          <li>Cut back on backyard burning and idling engines</li>
+          <li>Avoid pouring chemicals, oil, or medication down household drains</li>
+          <li>Report visible dumping or discoloration in local waterways</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;font-size:15px;">Policy &amp; community</h3>
+        <ul class="act-list">
+          <li>Push for public real-time monitoring stations in under-sensed neighborhoods</li>
+          <li>Support emission limits on industrial discharge into rivers and lakes</li>
+          <li>Expand urban tree cover along high-traffic corridors</li>
+          <li>Fund wastewater treatment upgrades before new development is approved</li>
+          <li>Publish school-zone air quality data during wildfire and smog season</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="disclaimer">
+      <strong style="color:var(--paper);">Sources.</strong> Health thresholds referenced here follow WHO and US EPA public guidance. See <a class="src" href="about.html">About &amp; Methodology</a> for full citations.
+    </div>
+    <div>AIRWATER · built for coursework</div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+const LEARN = [
+  {chip:'PM2.5', color:'--unhealthy', title:'Fine particulate matter', text:'Particles under 2.5 microns wide — small enough to reach deep into lungs and bloodstream. Sourced from vehicle exhaust, burning, and industry.'},
+  {chip:'PM10', color:'--usg', title:'Coarse particulate matter', text:'Dust, pollen, and mold spores up to 10 microns. Irritates airways; usually filtered by the nose and throat.'},
+  {chip:'NO₂', color:'--moderate', title:'Nitrogen dioxide', text:'Produced by combustion in vehicles and power plants. Linked to asthma and reduced lung function in children.'},
+  {chip:'SO₂', color:'--water-2', title:'Sulfur dioxide', text:'Released by burning fossil fuels containing sulfur. Reacts in the atmosphere to form fine particulate matter.'},
+  {chip:'CO', color:'--good', title:'Carbon monoxide', text:'Odorless gas from incomplete combustion. Reduces oxygen delivery in the bloodstream at high concentrations.'},
+  {chip:'pH', color:'--water-2', title:'Water acidity', text:'Measures how acidic or basic water is. Safe drinking water typically sits between 6.5 and 8.5.'},
+  {chip:'DO', color:'--good', title:'Dissolved oxygen', text:'Oxygen available to aquatic life. Low levels signal pollution or excess organic matter consuming oxygen.'},
+  {chip:'TDS', color:'--moderate', title:'Total dissolved solids', text:'Minerals, salts, and metals dissolved in water. High TDS can indicate industrial or agricultural runoff.'},
+  {chip:'NTU', color:'--usg', title:'Turbidity', text:'Cloudiness caused by suspended particles. High turbidity can shield pathogens from disinfection.'},
+];
+const grid = document.getElementById('learnGrid');
+LEARN.forEach(item=>{
+  const card = document.createElement('div'); card.className='pollutant-card';
+  const color = getVar(item.color);
+  card.innerHTML = `<span class="chip" style="background:${color}22; color:${color}; border:1px solid ${color}55;">${item.chip}</span>
+    <h3>${item.title}</h3><p>${item.text}</p>`;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

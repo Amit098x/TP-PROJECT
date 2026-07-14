@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — AIRWATER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="mark"></span>AIRWATER <span class="sub">// MONITORING STATION</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="compare.html">Compare</a>
+      <a href="learn.html">Learn &amp; Act</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow"><span class="dot"></span>LIVE READOUT — SIMULATED FEED</div>
+    <h1>Station dashboard</h1>
+    <p class="lede">Pick a city to see its current readings, a 30-day trend, and when pollution actually spikes through the week.</p>
+  </div>
+
+  <div class="controls-row">
+    <select id="citySelect" aria-label="Select city"></select>
+    <span class="updated mono" id="updatedStamp">SYNCED —</span>
+  </div>
+
+  <section class="first" style="padding-top:0;">
+    <div class="instrument-panel">
+      <div class="gauge-card">
+        <div class="label">Air Quality Index</div>
+        <div class="gauge" id="aqiGauge"><div class="hole"><div class="num" id="aqiNum">—</div><div class="status" id="aqiStatus">—</div></div></div>
+        <div class="gauge-foot">0–500 scale. Dominant pollutant shown below.</div>
+      </div>
+      <div class="gauge-card">
+        <div class="label">Water Quality Index</div>
+        <div class="gauge" id="wqiGauge"><div class="hole"><div class="num" id="wqiNum">—</div><div class="status" id="wqiStatus">—</div></div></div>
+        <div class="gauge-foot">0–100 scale. Based on pH, DO, TDS &amp; turbidity.</div>
+      </div>
+      <div class="ticker-card">
+        <div class="label">Station Readout</div>
+        <div id="tickerList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">30-day history</div>
+        <h2>Trend line, not a snapshot</h2>
+        <div class="desc">A single day's number rarely tells the truth. Track how AQI and WQI move together over a month.</div>
+      </div>
+    </div>
+    <div class="card"><div class="chart-wrap tall"><canvas id="trendChart"></canvas></div></div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Hour × day</div>
+        <h2>When pollution actually spikes</h2>
+        <div class="desc">A weekly rhythm — traffic hours and still night air both leave a mark.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="heatmap-controls" id="pollutantPills"></div>
+      <div class="heatgrid" id="heatgrid"></div>
+      <div class="heat-legend" id="heatLegend">LOW <div class="bar"></div> HIGH</div>
+      <div id="heatStats" style="margin-top:14px; display:flex; gap:28px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--paper);"></div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="disclaimer">
+      <strong style="color:var(--paper);">Sample data notice.</strong> Figures are generated for demonstration. See <a class="src" href="about.html">About &amp; Methodology</a> for real data sources.
+    </div>
+    <div>AIRWATER · built for coursework</div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+if (typeof Chart === 'undefined') {
+  document.querySelectorAll('.chart-wrap').forEach(el=>{
+    el.innerHTML = '<div style="color:var(--fog);font-family:\'IBM Plex Mono\',monospace;font-size:12.5px;padding:20px;text-align:center;">Chart library failed to load — check your internet connection and refresh. (Chart.js loads from a CDN.)</div>';
+  });
+  window.Chart = function(){ this.destroy=function(){}; this.update=function(){}; };
+  window.Chart.defaults = { font:{} };
+}
+Chart.defaults.color = '#8B98A5';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 11;
+const gridColor = 'rgba(237,239,233,0.06)';
+
+const citySelect = document.getElementById('citySelect');
+populateCitySelect(citySelect, "Delhi");
+stampUpdated('updatedStamp');
+
+function paintTicker(city){
+  const rnd = seededRandom(hashStr(city)+3);
+  const base = CITY_BASE_AQI[city]/60;
+  const rows = [
+    {name:'PM2.5', unit:'µg/m³', val:(base*22+rnd()*6).toFixed(1)},
+    {name:'PM10', unit:'µg/m³', val:(base*38+rnd()*10).toFixed(1)},
+    {name:'NO₂', unit:'ppb', val:(base*18+rnd()*5).toFixed(1)},
+    {name:'SO₂', unit:'ppb', val:(base*9+rnd()*3).toFixed(1)},
+    {name:'CO', unit:'ppm', val:(base*0.8+rnd()*0.3).toFixed(2)},
+    {name:'pH', unit:'', val:(6.8+rnd()*1.1).toFixed(2)},
+    {name:'Turbidity', unit:'NTU', val:(2+rnd()*8).toFixed(1)},
+  ];
+  const list = document.getElementById('tickerList'); list.innerHTML='';
+  rows.forEach(r=>{
+    const div=document.createElement('div'); div.className='ticker-row';
+    div.innerHTML = `<span class="name">${r.name}<span class="unit">${r.unit}</span></span><span class="val">${r.val}</span>`;
+    list.appendChild(div);
+  });
+}
+
+let trendChart;
+function buildTrendChart(city){
+  const data = CITY_DATA[city];
+  const labels = data.map(d=>'D'+(d.dayIndex+1));
+  const cfg = {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'AQI', data:data.map(d=>d.aqi), borderColor:'#E3A008', backgroundColor:'rgba(227,160,8,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2, yAxisID:'y' },
+      { label:'WQI', data:data.map(d=>d.wqi), borderColor:'#63b8d6', backgroundColor:'rgba(99,184,214,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2, yAxisID:'y1' },
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      plugins:{ legend:{ labels:{color:'#EDEFE9', boxWidth:10, usePointStyle:true} } },
+      scales:{
+        x:{ grid:{color:gridColor}, ticks:{maxTicksLimit:8} },
+        y:{ position:'left', min:0, max:500, grid:{color:gridColor}, title:{display:true,text:'AQI',color:'#E3A008'} },
+        y1:{ position:'right', min:0, max:100, grid:{display:false}, title:{display:true,text:'WQI',color:'#63b8d6'} },
+      }
+    }
+  };
+  if(trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendChart'), cfg);
+}
+
+let currentPollutant = 'PM2.5';
+function buildPollutantPills(){
+  const wrap = document.getElementById('pollutantPills'); wrap.innerHTML='';
+  POLLUTANTS.forEach(p=>{
+    const btn = document.createElement('button');
+    btn.className='pill'+(p===currentPollutant?' active':''); btn.type='button'; btn.textContent = p;
+    btn.addEventListener('click', ()=>{ currentPollutant=p; buildPollutantPills(); buildHeatmap(citySelect.value); });
+    wrap.appendChild(btn);
+  });
+}
+function heatColor(v, max){
+  const pct = Math.max(0,Math.min(1, v/max));
+  const stops = [[18,26,51],[44,130,168],[227,160,8],[232,93,93]];
+  const seg = pct*(stops.length-1);
+  const i = Math.min(stops.length-2, Math.floor(seg));
+  const f = seg-i;
+  const c = [0,1,2].map(k=> Math.round(stops[i][k] + (stops[i+1][k]-stops[i][k])*f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+function buildHeatmap(city){
+  const meta = POLLUTANT_META[currentPollutant];
+  const grid = genHeat(city, currentPollutant);
+  const el = document.getElementById('heatgrid'); el.innerHTML='';
+  el.appendChild(document.createElement('div'));
+  for(let h=0; h<24; h++){
+    const lab = document.createElement('div'); lab.className='collabel'; lab.textContent = (h%3===0)? h : '';
+    el.appendChild(lab);
+  }
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let peak = {v:-1, d:0, h:0};
+  let sum = 0, count = 0;
+  grid.forEach((row,d)=>{
+    const rl = document.createElement('div'); rl.className='rowlabel'; rl.textContent = days[d];
+    el.appendChild(rl);
+    row.forEach((v,h)=>{
+      const cell = document.createElement('div'); cell.className='cell';
+      cell.style.background = heatColor(v, meta.max);
+      cell.title = `${days[d]} ${h}:00 — ${v} ${meta.unit}`;
+      el.appendChild(cell);
+      sum += v; count++;
+      if(v > peak.v) peak = {v, d, h};
+    });
+  });
+  const avg = Math.round((sum/count)*10)/10;
+  document.getElementById('heatLegend').innerHTML =
+    `LOW <div class="bar"></div> HIGH &nbsp;·&nbsp; scale 0–${meta.max} ${meta.unit}`;
+  document.getElementById('heatStats').innerHTML = `
+    <span><span style="color:var(--fog);">PEAK&nbsp;</span><strong style="color:var(--unhealthy);">${peak.v} ${meta.unit}</strong> <span style="color:var(--fog);">— ${days[peak.d]} ${peak.h}:00</span></span>
+    <span><span style="color:var(--fog);">WEEKLY AVG&nbsp;</span><strong style="color:var(--water-2);">${avg} ${meta.unit}</strong></span>
+  `;
+}
+
+function renderCity(city){
+  const latest = CITY_DATA[city][CITY_DATA[city].length-1];
+  paintGauge('aqiGauge', latest.aqi, 500, aqiColor(latest.aqi), 'aqiNum', 'aqiStatus', aqiLabel(latest.aqi));
+  paintGauge('wqiGauge', latest.wqi, 100, wqiColor(latest.wqi), 'wqiNum', 'wqiStatus', wqiLabel(latest.wqi));
+  paintTicker(city);
+  buildTrendChart(city);
+  buildHeatmap(city);
+}
+
+citySelect.addEventListener('change', ()=> renderCity(citySelect.value));
+buildPollutantPills();
+renderCity(citySelect.value);
+</script>
+</body>
+</html>

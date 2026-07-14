@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare — AIRWATER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="mark"></span>AIRWATER <span class="sub">// MONITORING STATION</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="compare.html" class="active">Compare</a>
+      <a href="learn.html">Learn &amp; Act</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="eyebrow"><span class="dot"></span>CROSS-CITY VIEW</div>
+    <h1>Compare, don't guess</h1>
+    <p class="lede">Rank cities by average AQI and WQI over the last 30 days, and see whether air and water pollution actually move together.</p>
+  </div>
+
+  <section class="first" style="padding-top:0;">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Ranked</div>
+        <h2>Average AQI by city</h2>
+        <div class="desc">Worst to best over the last 30 days.</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="chart-wrap tall"><canvas id="compareChart"></canvas></div></div>
+      <div class="card">
+        <table class="city-table" id="cityTable">
+          <thead><tr><th>City</th><th>Avg AQI</th><th>Avg WQI</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Air ↔ water</div>
+        <h2>Do they move together?</h2>
+        <div class="desc">Every dot is one city-day: AQI plotted against WQI. Airborne particulates often settle into waterways downstream.</div>
+      </div>
+    </div>
+    <div class="card"><div class="chart-wrap tall"><canvas id="scatterChart"></canvas></div></div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="disclaimer">
+      <strong style="color:var(--paper);">Sample data notice.</strong> Figures are generated for demonstration. See <a class="src" href="about.html">About &amp; Methodology</a> for real data sources.
+    </div>
+    <div>AIRWATER · built for coursework</div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+if (typeof Chart === 'undefined') {
+  document.querySelectorAll('.chart-wrap').forEach(el=>{
+    el.innerHTML = '<div style="color:var(--fog);font-family:\'IBM Plex Mono\',monospace;font-size:12.5px;padding:20px;text-align:center;">Chart library failed to load — check your internet connection and refresh. (Chart.js loads from a CDN.)</div>';
+  });
+  window.Chart = function(){ this.destroy=function(){}; this.update=function(){}; };
+  window.Chart.defaults = { font:{} };
+}
+Chart.defaults.color = '#8B98A5';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 11;
+const gridColor = 'rgba(237,239,233,0.06)';
+
+const avgAqi = CITIES.map(c=> Math.round(CITY_DATA[c].reduce((a,d)=>a+d.aqi,0)/30));
+const order = CITIES.map((c,i)=>({c,v:avgAqi[i]})).sort((a,b)=>b.v-a.v);
+
+new Chart(document.getElementById('compareChart'), {
+  type:'bar',
+  data:{ labels: order.map(o=>o.c), datasets:[{
+    label:'Avg AQI (30d)', data: order.map(o=>o.v),
+    backgroundColor: order.map(o=>aqiColor(o.v)), borderRadius:5, maxBarThickness:38,
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{ legend:{display:false} },
+    scales:{ x:{ min:0, max:400, grid:{color:gridColor} }, y:{ grid:{display:false}, ticks:{color:'#EDEFE9'} } }
+  }
+});
+
+const tbody = document.querySelector('#cityTable tbody');
+order.forEach(o=>{
+  const avgW = Math.round(CITY_DATA[o.c].reduce((a,d)=>a+d.wqi,0)/30);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><span class="swatch" style="background:${aqiColor(o.v)}"></span>${o.c}</td><td class="mono">${o.v}</td><td class="mono">${avgW}</td>`;
+  tbody.appendChild(tr);
+});
+
+const points = [];
+CITIES.forEach(c=> CITY_DATA[c].forEach(d=> points.push({x:d.aqi, y:d.wqi, city:c})) );
+new Chart(document.getElementById('scatterChart'), {
+  type:'scatter',
+  data:{ datasets:[{
+    label:'City-day', data:points.map(p=>({x:p.x,y:p.y})),
+    backgroundColor: points.map(p=>aqiColor(p.x)+'aa'),
+    pointRadius:4, pointHoverRadius:6,
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label:(ctx)=>{ const p=points[ctx.dataIndex]; return `${p.city}: AQI ${p.x}, WQI ${p.y}`; } } }
+    },
+    scales:{
+      x:{ title:{display:true,text:'AQI'}, min:0, max:480, grid:{color:gridColor} },
+      y:{ title:{display:true,text:'WQI'}, min:0, max:100, grid:{color:gridColor} },
+    }
+  }
+});
+</script>
+</body>
+</html>
